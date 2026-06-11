@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Admin = user document cu role == "admin"
+    function isAdmin() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+    
+
+    // USERS
+    match /users/{userId} {
+  		allow read: if isOwner(userId) || isAdmin();
+
+  		// owner poate crea docul, dar role trebuie să fie "user" sau absent
+  		allow create: if isOwner(userId)
+    		&& (!("role" in request.resource.data) || request.resource.data.role == "user");
+
+  		// owner poate update, dar nu are voie să modifice role
+  		allow update: if isOwner(userId)
+    		&& request.resource.data.role == resource.data.role
+    			|| isAdmin();
+
+  		allow delete: if isAdmin();
+}
+
+
+    // RECIPES
+    match /recipes/{recipeId} {
+      // oricine logat poate vedea rețetele
+      allow read: if isSignedIn();
+
+      // doar admin poate crea/edita/șterge
+      allow create, update, delete: if isAdmin();
+    }
+
+    // DAILY PLANS
+    // DAILY PLANS
+		match /dailyPlans/{planId} {
+
+  		// permite userului să citească DOAR docId-urile lui (uid_YYYY-MM-DD)
+  		function isOwnPlanId() {
+    		return planId.matches('^' + request.auth.uid + '_\\d{4}-\\d{2}-\\d{2}$');
+  		}
+
+  		// READ:
+  		// - user: poate face get pe propriile docId-uri chiar dacă nu există încă
+  		// - admin: poate citi orice
+  		allow read: if isSignedIn() && (isOwnPlanId() || isAdmin());
+
+  		// CREATE:
+  		// - user: poate crea doar docId-ul lui și ownerId trebuie să fie uid
+  		// - admin: poate crea orice
+  		allow create: if isSignedIn() && (
+    		(isOwnPlanId() && request.resource.data.ownerId == request.auth.uid) || isAdmin()
+  		);
+
+  		// UPDATE:
+  		// - user: poate edita doar doc-ul lui și nu poate schimba ownerId
+  		// - admin: poate edita orice
+  		allow update: if isSignedIn() && (
+    		(isOwnPlanId()
+      		&& resource.data.ownerId == request.auth.uid
+      		&& request.resource.data.ownerId == resource.data.ownerId)
+    		|| isAdmin()
+  		);
+
+  		allow delete: if isAdmin();
+		}
+
+
+    // MEAL PLANS / PRESET PLANS
+    match /mealPlans/{planId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // ORDERS
+    match /orders/{orderId} {
+      allow read: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update, delete: if isAdmin();
+    }
+
+
+    // NEWSLETTER SUBSCRIBERS
+    match /newsletterSubscribers/{subscriberId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if true;
+    }
+
+
+    // PLATFORM SETTINGS
+    match /platformSettings/{settingsId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // PROMO CODES
+    match /promoCodes/{promoId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+
+    // CONTACT MESSAGES
+    match /contactMessages/{messageId} {
+      allow read: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update, delete: if isAdmin();
+    }
+
+  }
+}

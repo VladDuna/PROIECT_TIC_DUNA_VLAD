@@ -1,0 +1,74 @@
+/* CSS global minimal pentru aplicație Vuetify.
+   IMPORTANT: am eliminat stilurile default din Vite care centra #app și îi dădeau max-width,
+   deoarece produceau „cadranul” îngust pe mijloc și benzi laterale. */
+
+:root {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #0b0b0b;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #0b0b0b;
+}
+
+/* Link-uri */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* CalenDiet visual polish */
+* {
+  box-sizing: border-box;
+}
+
+.v-btn {
+  text-transform: none !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.v-card {
+  backdrop-filter: blur(10px);
+}
+
+.page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-primary));
+  border: 1px solid rgba(var(--v-theme-primary), 0.24);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+::selection {
+  background: rgba(97, 210, 128, 0.35);
+}
